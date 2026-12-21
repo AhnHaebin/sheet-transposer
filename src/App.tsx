@@ -614,6 +614,9 @@ export default function App() {
             </Alert>
           )}
 
+          {/* 조옮김 불가면 원래 조·바꿀 조를 숨기고 위의 불가 안내만 보인다 */}
+          {currentCheck?.verdict !== 'no' && (
+            <>
           <Paper variant="outlined" sx={{ p: 1.5 }}>
             <Typography variant="caption" color="text.secondary">
               원래 조
@@ -664,7 +667,7 @@ export default function App() {
             )}
             {!options && (
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                {currentCheck?.verdict === 'no' ? '조옮김할 수 없는 악보입니다.' : current ? '분석이 끝나면 선택지가 나옵니다.' : '악보를 고르면 선택지가 나옵니다.'}
+                {current ? '분석이 끝나면 선택지가 나옵니다.' : '악보를 고르면 선택지가 나옵니다.'}
               </Typography>
             )}
             {planText && (
@@ -673,6 +676,8 @@ export default function App() {
               </Typography>
             )}
           </Paper>
+            </>
+          )}
 
           <Button variant="contained" size="large" startIcon={<SaveAltIcon />} disabled={!canSave} onClick={save}>
             PDF로 저장
