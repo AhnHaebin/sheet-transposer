@@ -54,7 +54,7 @@ import type { CheckResult } from './engine/precheck'
 import type { Analysis, PlanSpec } from './engine/worker'
 import { Plan, key_label, keys_text, offset_options } from './engine/theory'
 
-const APP_TITLE = '악보 키 변환기'
+const APP_TITLE = '악보보기&조옮김 by 노가리잇'
 
 interface ScoreFile {
   name: string
@@ -430,10 +430,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [turn])
 
-  useEffect(() => {
-    const tag = current?.viewOnly ? '보기 전용' : shownDoc && shownDoc === origDoc ? '원본' : shownDoc ? '변환' : ''
-    document.title = selected ? `${APP_TITLE} - ${selected}${tag ? ` [${tag}]` : ''}` : APP_TITLE
-  }, [selected, shownDoc, origDoc, current])
 
   // ------------------------------------------------------------ 전체 화면
   useEffect(() => {
