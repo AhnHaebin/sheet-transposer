@@ -1,0 +1,6 @@
+node_modules
+dist
+*.local
+.env
+# 악보 PDF(저작권)는 올리지 않는다
+*.pdf
