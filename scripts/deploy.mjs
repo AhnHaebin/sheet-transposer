@@ -2,7 +2,7 @@
 // 구글 API 키는 로컬 .env 에서 빌드에 들어간다(저장소 main 에는 .env 를 올리지 않는다).
 // 사용: npm run deploy
 import { execSync } from 'node:child_process'
-import { writeFileSync, existsSync } from 'node:fs'
+import { writeFileSync, existsSync, rmSync } from 'node:fs'
 
 const run = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', ...opts })
 const out = (cmd) => execSync(cmd, { encoding: 'utf8' }).trim()
@@ -15,6 +15,7 @@ run('npm run build')
 writeFileSync('dist/.nojekyll', '') // _ 로 시작하는 파일도 그대로 내보낸다
 
 const opt = { cwd: 'dist' }
+rmSync('dist/.git', { recursive: true, force: true }) // 지난 배포의 기록은 버리고 매번 새로 올린다
 run('git init -q -b gh-pages', opt)
 run('git add -A', opt)
 run(`git -c core.autocrlf=false commit -q -m "deploy ${rev}"`, opt)
