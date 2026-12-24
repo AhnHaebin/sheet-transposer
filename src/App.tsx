@@ -808,9 +808,12 @@ export default function App() {
       </Box>
 
       {/* 상태 표시줄 */}
-      <Box sx={{ px: 1.5, py: 0.5, borderTop: '1px solid #ccc', bgcolor: '#fafafa' }}>
-        <Typography variant="body2" noWrap title={status}>
+      <Box sx={{ px: 1.5, py: 0.5, borderTop: '1px solid #ccc', bgcolor: '#fafafa', display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Typography variant="body2" noWrap title={status} sx={{ flex: 1, minWidth: 0 }}>
           {status}
+        </Typography>
+        <Typography variant="body2" noWrap sx={{ flexShrink: 0 }}>
+          상업적 이용 금지, 개인 사용만 허용
         </Typography>
       </Box>
 
