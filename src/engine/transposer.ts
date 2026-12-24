@@ -755,7 +755,15 @@ export class Transposer {
     // 글자 단위로 나눠서 묶는다(한 텍스트에 코드 여러 개가 문자 간격으로 떨어져 있는 경우가 있다)
     let pieces: Piece[] = []
     for (const it of cand) pieces.push(...this._chord_parse({ items: [it] }))
-    pieces = sortedBy(pieces, (p) => p.x)
+    // 코드가 위아래 두 줄로 놓인 곳(괄호 친 대리 코드 등)은 줄마다 따로 묶는다
+    const bases: number[] = []
+    for (const p of pieces) {
+      if (p.glyph || !inStr(LETTERS, p.ch) || p.size <= 0.97 * root_size) continue
+      if (!bases.some((y) => Math.abs(y - p.y) < 6)) bases.push(p.y)
+    }
+    bases.sort((a, b) => b - a)
+    const lineOf = (p: Piece) => (bases.length > 1 ? bases.indexOf(minBy(bases, (y) => Math.abs(y - p.y))!) : 0)
+    pieces = sortedBy(pieces, (p) => [lineOf(p), p.x])
     const groups: Piece[][] = []
     let prev: Piece | null = null
     for (const p of pieces) {
@@ -982,6 +990,12 @@ export class Transposer {
         cur = next
       }
       y = cur.y - 0.28 * cur.scale - size // 제목(또는 부제) 글자 아래 끝에서 조금 띄운 기준선
+    }
+    // 그림 악보에서 바꾼 PDF는 제목이 글자가 아니므로 미리 재어 둔 자리를 쓴다
+    const at = dget(this.doc, page.node, 'TPXLabel')
+    if (at instanceof PDFArray && at.size() === 2) {
+      cx = (at.get(0) as PDFNumber).asNumber()
+      y = (at.get(1) as PDFNumber).asNumber()
     }
     this.doc.registerFontkit(fontkit)
     const font = await this.doc.embedFont(labelFontBytes(), { subset: false })

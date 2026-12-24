@@ -1,6 +1,6 @@
 # 악보 키 변환기 (React)
 
-악보바다 형식(Finale/Maestro 폰트) 멜로디 악보 PDF를 원하는 조로 옮긴 사본을 만든다.
+악보바다 형식(Finale/Maestro 폰트)과 뮤직스코어(www.musicscore.co.kr) 멜로디 악보 PDF를 원하는 조로 옮긴 사본을 만든다.
 원본 Python 프로그램(`악보키변환`)의 로직을 그대로 TypeScript로 옮긴 것이며, 백엔드 없이 브라우저 안에서 모두 처리한다.
 
 ## 실행
@@ -41,6 +41,7 @@ npm run cli -- "백예린 - Antifreeze.pdf" +2
 | `src/engine/transposer.ts` | `transposer.py` | 악보 구조 분석과 변환 |
 | `src/engine/py.ts` | — | Python round/%/정렬 등 동작을 그대로 흉내 |
 | `src/engine/glyphsBravura.ts` | `glyphs_bravura.py` | Bravura 임시표 윤곽선 (OFL-Bravura.txt) |
+| `src/engine/omr/` | — | 뮤직스코어 그림 악보 읽기 (아래 설명) |
 | `src/engine/worker.ts` | GUI 작업 스레드 | 분석·변환을 Web Worker에서 실행 |
 | `src/App.tsx`, `src/PdfPreview.tsx` | `gui.pyw` | MUI 화면, pdf.js 미리보기 |
 
@@ -55,8 +56,13 @@ npm run cli -- "백예린 - Antifreeze.pdf" +2
   ASCII·♯♭→·노가리잇만 뽑은 부분 글꼴(`src/engine/labelFont.ts`, 약 15KB, fontTools subset)이다.
   다른 한글을 넣으려면 그 글자를 포함해 부분 글꼴을 다시 만들어야 한다(없는 글자는 빠진다).
 - 조옮김 가능 여부 빠른 판정을 추가했다 (`src/engine/precheck.ts`). 파일을 열면 파일 이름·폰트·1쪽만 보고(수십 ms)
-  가능/주의/불가를 악보 목록 아이콘과 왼쪽 카드로 먼저 보여 준다. 불가(악보바다 형식이 아님, 스캔본,
+  가능/주의/불가를 악보 목록 아이콘과 왼쪽 카드로 먼저 보여 준다. 불가(악보바다·뮤직스코어 형식이 아님, 다른 스캔본, 편집이 제한된 PDF,
   베이스·피아노·드럼 등 멜로디 악보가 아님)면 전체 분석을 하지 않는다. 판정은 별도 Worker에서 해서 변환이 돌고 있어도 밀리지 않는다.
+- 뮤직스코어 악보를 조옮김할 수 있다. 이 악보는 쪽 전체가 그림이라 글자·음표 정보가 없으므로 `src/engine/omr/` 에서
+  그림을 읽어(`raster` → `staff`·`match` → `recognize`) 엔진이 읽을 수 있는 벡터 PDF로 바꾼 뒤(`vectorize`) 기존 엔진으로 조를 옮긴다.
+  - 판정(`identify.ts`): 1쪽에서 사이트 주소를 찾고, 모든 오선이 높은음자리표 한 줄인지 본다. 낮은음자리표·타악기·타브면 불가, 여러 줄이 이어져 있으면 주의.
+  - 편집이 제한된(암호화된) PDF는 제한을 풀지 않고 불가로 안내한다.
+  - 음표·임시표는 Bravura 윤곽선으로 다시 그리고, 가사·쉼표 등은 원본 그림 조각을 그대로 쓴다.
 - 링크로 열기(구글 드라이브 공유 링크)를 추가했다.
   소유자가 다운로드를 막은 파일은 드라이브 미리보기로 **보기만** 한다(조 바꾸기·저장 불가).
   세로(드라이브 그대로 세로 스크롤) / 가로(한쪽·두쪽·세쪽, 버튼·방향키·휠로 좌우 넘김)를 고를 수 있다.

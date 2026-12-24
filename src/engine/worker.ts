@@ -3,6 +3,15 @@
 import { Transposer, type ScoreInfo } from './transposer'
 import { Plan, type Direction } from './theory'
 import { precheck, type CheckResult } from './precheck'
+import { engineBytes } from './omr'
+import { setPdfjsLoader } from './omr/raster'
+
+// 그림 악보의 압축을 푸는 pdf.js. Worker 안에서 또 Worker를 만들지 않도록 처리부를 직접 불러 둔다
+setPdfjsLoader(async () => {
+  const g = globalThis as { pdfjsWorker?: unknown }
+  g.pdfjsWorker ??= await import('pdfjs-dist/build/pdf.worker.mjs')
+  return import('pdfjs-dist')
+})
 
 export type PlanSpec =
   | { kind: 'key'; src_fifths: number; minor: boolean; letter: string; alter: number; dir: Direction }
@@ -43,10 +52,11 @@ ctx.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       const result = await precheck(req.bytes, req.name)
       ctx.postMessage({ id: req.id, ok: true, type: 'check', result } satisfies WorkerResponse)
     } else if (req.type === 'analyze') {
-      const tr = await Transposer.load(req.bytes)
+      const src = await engineBytes(req.bytes)
+      const tr = await Transposer.load(src.bytes)
       const analysis: Analysis = {
         info: tr.info(),
-        warnings: tr.warnings,
+        warnings: [...src.warnings, ...tr.warnings],
         key_sections: tr.key_sections,
         src_fifths: tr.src_fifths,
         minor: tr.minor,
@@ -55,7 +65,7 @@ ctx.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       ctx.postMessage({ id: req.id, ok: true, type: 'analyze', analysis } satisfies WorkerResponse)
     } else {
       // 한 Transposer 객체로는 한 번만 변환한다(새 조마다 새로 만든다)
-      const tr = await Transposer.load(req.bytes)
+      const tr = await Transposer.load((await engineBytes(req.bytes)).bytes)
       tr.minor = req.minor
       const out = await tr.transpose(buildPlan(req.plan))
       ctx.postMessage({ id: req.id, ok: true, type: 'transpose', bytes: out } satisfies WorkerResponse, [out.buffer])

@@ -1,7 +1,7 @@
 /**
  * 악보 키 변환기 - 화면 (gui.pyw 포팅).
  *
- * 악보바다 형식 멜로디 악보 PDF를 열어 원하는 조로 옮긴 사본을 저장한다.
+ * 악보바다·뮤직스코어 멜로디 악보 PDF를 열어 원하는 조로 옮긴 사본을 저장한다.
  * (원본 파일은 절대 수정하지 않는다. 모든 처리는 브라우저 안에서 한다)
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -285,14 +285,16 @@ export default function App() {
         setOrigDoc(await docP)
         return
       }
-      // 2) 전체 분석
+      // 2) 전체 분석. 그림 악보는 몇 초 걸리므로 원본을 먼저 보여 준다
       setStatus('분석 중…')
       try {
+        const orig = await docP
+        if (mySel !== selRef.current) return
+        setOrigDoc(orig)
         const a = await analyze(file.bytes)
         if (mySel !== selRef.current) return
         setAnalysis(a)
         setMode('auto')
-        setOrigDoc(await docP)
         applyMode(file, a, a.minor)
         let msg = `오선 ${a.info.staves}줄, 음표 ${a.info.notes}개를 찾았습니다.`
         if (a.warnings.length) msg += '  (참고: ' + a.warnings.slice(0, 2).join(' / ') + ')'
@@ -523,7 +525,7 @@ export default function App() {
           }}
         />
         <Typography variant="body2" sx={{ pl: 1, color: '#ed6c02', fontWeight: 'bold' }}>
-          악보바다 멜로디악보는 조옮김이 가능합니다.
+          악보바다·뮤직스코어 멜로디악보는 조옮김이 가능합니다.
         </Typography>
       </Stack>
 

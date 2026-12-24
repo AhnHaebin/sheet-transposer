@@ -9,6 +9,10 @@ import { parse, extname, join, dirname } from 'node:path'
 import { Transposer } from '../src/engine/transposer.ts'
 import { Plan, target_options, offset_options, LETTERS, type Direction } from '../src/engine/theory.ts'
 import { pmod } from '../src/engine/py.ts'
+import { engineBytes } from '../src/engine/omr/index.ts'
+import { setPdfjsLoader } from '../src/engine/omr/raster.ts'
+
+setPdfjsLoader(() => import('pdfjs-dist/legacy/build/pdf.mjs'))
 
 function parseTarget(t0: string, tr: Transposer): [string, number, Direction | null] {
   const t = t0.trim().replaceAll('♭', 'b').replaceAll('♯', '#')
@@ -47,11 +51,12 @@ async function main() {
     else pos.push(a)
   }
   const [pdf, target] = pos
-  const tr = await Transposer.load(new Uint8Array(readFileSync(pdf)))
+  const src = await engineBytes(new Uint8Array(readFileSync(pdf)))
+  const tr = await Transposer.load(src.bytes)
   if (minorArg) tr.minor = minorArg === 'yes'
   const info = tr.info()
   console.log(`원래 조: ${info.key}  (오선 ${info.staves}줄, 음표 ${info.notes}개)`)
-  for (const w of tr.warnings) console.log('  경고:', w)
+  for (const w of [...src.warnings, ...tr.warnings]) console.log('  경고:', w)
   if (!target) {
     if (tr.multi_key) {
       console.log('곡 중간에 조가 바뀝니다. 반음 수로 고르세요 (예: +2, -3):')

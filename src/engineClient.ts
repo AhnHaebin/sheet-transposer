@@ -44,7 +44,7 @@ function call(req: NoId<WorkerRequest>): Promise<WorkerResponse> {
   })
 }
 
-/** 조옮김 가능 여부 빠른 판정 (파일 이름·폰트·1쪽만 본다) */
+/** 조옮김 가능 여부 빠른 판정 (파일 이름·폰트·1쪽만 본다. 그림 악보는 1쪽 그림을 읽는다) */
 export async function check(bytes: Uint8Array, name: string): Promise<CheckResult> {
   const r = await call({ type: 'check', bytes, name })
   if (!r.ok) return { verdict: 'no', summary: '파일을 읽지 못했습니다.', details: [r.error] }
