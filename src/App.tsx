@@ -144,7 +144,7 @@ export default function App() {
   const [page, setPage] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
-  const [scrollDir, setScrollDir] = useState<ScrollDir>('vertical')
+  const [scrollDir, setScrollDir] = useState<ScrollDir>('horizontal')
   const [perView, setPerView] = useState(2) // 한 번에 보는 쪽 수 (1·2·3쪽 보기, 기본 두쪽)
   const [panelOpen, setPanelOpen] = useState(true) // 왼쪽 날개(악보 목록·조옮김) 펼침
   const [fullscreen, setFullscreen] = useState(false)
